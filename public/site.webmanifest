@@ -1,0 +1,21 @@
+{
+  "name": "Cafe Holiday Versova",
+  "short_name": "Cafe Holiday",
+  "description": "All-day kitchen, sushi, pizza and terrace bar at Seven Bungalows, Andheri West, Mumbai. Open daily 12:00 PM to 12:00 AM.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1A120E",
+  "theme_color": "#1A120E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

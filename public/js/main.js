@@ -1685,6 +1685,15 @@
     var priceEl = $('[data-medallion-price]');
     var segs = $$('[data-seg]', heroTrack);
     var photo = $('.hero-dish-photo', heroTrack);
+    /* A phone address bar grows and shrinks the viewport while the page
+       scrolls. Keep a stable height unless the layout really changed, so the
+       dial never jumps mid-scroll. */
+    var viewportH = window.innerHeight;
+
+    function syncViewportH() {
+      if (Math.abs(window.innerHeight - viewportH) > 80) viewportH = window.innerHeight;
+      return viewportH;
+    }
     if (photo && photo.getAttribute('src')) {
       photo.addEventListener('load', function () { photo.hidden = false; });
     }
@@ -1732,7 +1741,7 @@
       }
       heroTrack.classList.remove('is-static');
       var rect = heroTrack.getBoundingClientRect();
-      var maxScroll = Math.max(1, rect.height - window.innerHeight);
+      var maxScroll = Math.max(1, rect.height - syncViewportH());
       var progress = Math.min(1, Math.max(0, -rect.top / maxScroll));
       var angle = progress * 360;
       setHand(angle);
@@ -1769,7 +1778,7 @@
         }
         var targetProgress = (i + 0.5) / 5;
         var rect = heroTrack.getBoundingClientRect();
-        var maxScroll = Math.max(1, rect.height - window.innerHeight);
+        var maxScroll = Math.max(1, rect.height - syncViewportH());
         var top = (window.scrollY || window.pageYOffset || 0) + rect.top;
         window.scrollTo({ top: top + targetProgress * maxScroll, behavior: 'smooth' });
       });
