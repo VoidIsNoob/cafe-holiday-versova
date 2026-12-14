@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cafe-holiday-versova.pages.dev/sitemap.xml

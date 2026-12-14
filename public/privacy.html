@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en-IN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy note | Cafe Holiday Versova</title>
+  <meta name="description" content="What the Cafe Holiday Versova website stores, why it stores it, and how to ask for a reservation request to be corrected or deleted.">
+  <link rel="canonical" href="https://cafe-holiday-versova.pages.dev/privacy">
+  <meta name="theme-color" content="#1a120e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cafe Holiday Versova">
+  <meta property="og:title" content="Privacy note | Cafe Holiday Versova">
+  <meta property="og:description" content="No third-party trackers. A plain note on the reservation form, local storage and your choices.">
+  <meta property="og:url" content="https://cafe-holiday-versova.pages.dev/privacy">
+  <meta property="og:image" content="https://cafe-holiday-versova.pages.dev/og-image.png">
+  <meta property="og:locale" content="en_IN">
+  <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=6">
+  <script src="/js/theme-init.js?v=5"></script>
+  <script src="/js/main.js?v=5" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="veil" aria-hidden="true">
+    <div class="veil-inner">
+      <p class="veil-name">Cafe Holiday</p>
+      <p class="veil-place">Privacy</p>
+      <div class="veil-line"><span></span></div>
+    </div>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Cafe Holiday Versova, home">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+          <circle cx="16" cy="12.5" r="5.2"/>
+          <path d="M3.5 22.5h25M8 26.5h16M16 2.5v2M6.9 5.8l1.5 1.5M25.1 5.8l-1.5 1.5"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Cafe Holiday</span>
+          <span class="brand-place">Versova</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="/menu">Menu</a>
+        <a href="/#bar">Bar</a>
+        <a href="/#visit">Visit</a>
+        <a href="/#reserve">Reserve</a>
+        <a href="/#faq">Questions</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="icon-btn" href="tel:+919152015212" aria-label="Call Cafe Holiday Versova">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.8h-2A2.3 2.3 0 0 0 3.2 6.1c0 8.2 6.5 14.7 14.7 14.7a2.3 2.3 0 0 0 2.3-2.3v-2l-4.3-1.5-1.8 1.8a13.4 13.4 0 0 1-5.5-5.5l1.8-1.8z"/></svg>
+        </a>
+        <a class="icon-btn hide-sm" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x3be7b73c21351ded:0xd7555b1f12b5373b" target="_blank" rel="noopener noreferrer" aria-label="Open Cafe Holiday Versova in Google Maps">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+        </a>
+        <button class="icon-btn" type="button" data-open-search aria-controls="searchDrawer" aria-expanded="false" aria-label="Search this site">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false">
+          <svg class="icon theme-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+          <svg class="icon theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4a8.3 8.3 0 1 0 10.3 10.3Z"/></svg>
+        </button>
+        <button class="icon-btn hide-sm" type="button" data-a11y-toggle aria-label="Turn on high contrast, larger text and reduced motion" aria-pressed="false">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.6"/><path d="M4.5 8.2c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2M12 10v4.2M12 14.2l-3 6M12 14.2l3 6"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" type="button" data-open-menu aria-controls="menuDrawer" aria-expanded="false" aria-label="Open site menu">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-hero">
+      <div class="shell">
+        <h1>Privacy note.</h1>
+        <p>This page explains what the Cafe Holiday Versova website stores, why, and how to ask for it to be corrected or removed. It is written in plain language, not as a legal code.</p>
+      </div>
+    </div>
+
+    <div class="shell">
+      <article class="prose">
+        <p class="small">Applies to the website at cafe-holiday-versova.pages.dev. The house is Cafe Holiday Versova, Shop 6–7 / 7–11, Meera Apartments, Juhu Versova Link Rd, Seven Bungalows, Andheri West, Mumbai 400061.</p>
+
+        <h2>What this site does not do</h2>
+        <ul>
+          <li>No advertising trackers, pixels, heatmaps or third-party analytics.</li>
+          <li>No third-party fonts, scripts, styles or map embeds on page load.</li>
+          <li>No sale or rental of guest details, and no marketing messages from the reservation form.</li>
+          <li>No online payments and no card details are collected.</li>
+        </ul>
+
+        <h2>The reservation form</h2>
+        <p>When you send a table request, we receive the name, mobile number, date, time, party size, any optional note you write, and the campaign tags attached to your visit if they exist. The request is stored in a Cloudflare D1 database used only by the house, so staff can confirm your table.</p>
+        <p>We use those details to answer the request and to contact you about it, on the number you provided, by call or WhatsApp. A daily job deletes the request 90 days after the visit date, so the house holds no old booking. You can correct, export or delete it sooner with the <a href="/data-rights">data rights tools</a>, or by calling <a href="tel:+919152015212">+91&nbsp;91520&nbsp;15212</a> and giving the reference shown when the request was sent. Only the reference and the event go into the security log, never the phone number or the name.</p>
+        <p>Please do not put sensitive information in the optional note. The note is for seating, an occasion, or an allergy the kitchen should know about.</p>
+
+        <h2>Local storage in your browser</h2>
+        <p>Small first-party entries remember choices so the site works as you set it up. They never leave your device through this site. The <a href="/cookies">cookie note</a> lists each key, what it does, and how to clear it.</p>
+        <p>If you tick Analytics on the privacy notice, an anonymous campaign tag from a link you followed can be kept in this browser. If you reject non-essential storage, the tag is used for this page only and is not written to the browser at all. Either way, it is never sent to an advertising service, and no profile is built.</p>
+
+        <h2>Hosting and technical data</h2>
+        <p>The site is hosted on Cloudflare Pages. Cloudflare processes technical request data, such as an IP address and browser headers, to deliver pages and protect the service. We do not use that data to build visitor profiles. If you choose to open Google Maps, WhatsApp or Instagram from a link, those services receive the request and apply their own privacy policies. Nothing is requested from them until you click.</p>
+
+        <p>The site is intended for people aged 16 and over. We do not knowingly collect details from anyone below this age (DPDP Act / GDPR child rule). The bar list is intended only for guests aged 25 and over (Maharashtra rules). If a request appears to come from a minor, it will be rejected and removed.</p>
+
+        <h2>Where the data is held</h2>
+        <p>The site runs on Cloudflare Pages and a reservation request is stored in Cloudflare D1. Cloudflare can serve a page from, and process a request at, an edge location outside India. The transfer relies on the Standard Contractual Clauses in the Cloudflare data processing addendum. This is also the notice under Section 16 of the DPDP Act: your details may be processed outside India, subject to any restriction the Central Government notifies.</p>
+
+        <h2>Sub-processors</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Guest data</th>
+              <th scope="col">Agreement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cloudflare, Inc.</td>
+              <td>Pages hosting and the D1 database</td>
+              <td>Reservation requests, masked consent records</td>
+              <td>Data processing addendum with SCCs. Signed copy: [OWNER TO PROVIDE]</td>
+            </tr>
+            <tr>
+              <td>GitHub, Inc.</td>
+              <td>Source control for the site code</td>
+              <td>None. Code only, never a guest record</td>
+              <td>Standard terms of service</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>No other company receives guest data from this site. There is no analytics vendor, advertising network or messaging platform connected to the code. WhatsApp, Instagram and Google Maps receive a request only after you choose a link, and then their own policy applies.</p>
+
+        <h2>Breach notification</h2>
+        <p>If a personal data breach is confirmed, the house notifies the Indian Computer Emergency Response Team within 6 hours of noticing it, in the form CERT-In asks for. If the breach is likely to put a guest at risk, the affected guests hear from the house within 72 hours, as the DPDP Act and the GDPR require. A short note on the cause and the fix follows the first notice.</p>
+
+        <h2>Messages, calls and opt-out</h2>
+        <p>The reservation form is a reply to your request, not marketing. A promotional SMS or WhatsApp message is sent only if you ticked Updates on the privacy notice. To stop it, reply STOP, tell the house on the phone, or use the <a href="/cookies">cookie note</a> to reset your choice. The house also honours the TRAI Do Not Disturb registry, and keeps a do-not-call request on file.</p>
+
+        <h2>Business disclosure</h2>
+        <p>Under the Consumer Protection (E-Commerce) Rules, 2020 and the Legal Metrology rules, a seller must publish its legal name and registration details. The verified details are below. Items marked <strong>[OWNER TO PROVIDE]</strong> have not been supplied to the site, and the site does not invent them.</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Trade name</td>
+              <td>Cafe Holiday Versova</td>
+            </tr>
+            <tr>
+              <td>Legal entity name</td>
+              <td>[OWNER TO PROVIDE]</td>
+            </tr>
+            <tr>
+              <td>Registered address</td>
+              <td>Shop 6–7 / 7–11, Meera Apartments, Juhu Versova Link Rd (J.P. Road), opp. Versova Social, Gharkul Society, Seven Bungalows, Andheri West, Mumbai, Maharashtra 400061</td>
+            </tr>
+            <tr>
+              <td>Phone</td>
+              <td><a href="tel:+919152015212">+91&nbsp;91520&nbsp;15212</a>, secondary <a href="tel:+919152015213">+91&nbsp;91520&nbsp;15213</a></td>
+            </tr>
+            <tr>
+              <td>GSTIN</td>
+              <td>[OWNER TO PROVIDE]</td>
+            </tr>
+            <tr>
+              <td>FSSAI licence number</td>
+              <td>[OWNER TO PROVIDE]</td>
+            </tr>
+            <tr>
+              <td>Nodal contact person</td>
+              <td>[OWNER TO PROVIDE]</td>
+            </tr>
+            <tr>
+              <td>Grievance officer / Data Protection Officer</td>
+              <td>[OWNER TO PROVIDE]</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>A complaint about a table, a bill or this website can go to the house phone first. If it is not settled there, the consumer can use the National Consumer Helpline or the consumer commission for Mumbai. A data protection complaint can also go to the Data Protection Board of India once it is operating.</p>
+
+        <h2>Republication</h2>
+        <p>This note is reviewed and republished every year, as Rule 3 of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 asks. The date below changes each time, and also when a fact on this page changes.</p>
+
+        <p><strong>Governing law.</strong> This note and the use of this site are governed by the laws of India. Disputes are subject to the exclusive jurisdiction of the courts at Mumbai, Maharashtra.</p>
+
+
+        <h2>Your choices and requests</h2>
+        <ul>
+          <li>Change the privacy choice at any time on the <a href="/cookies">cookie note</a>.</li>
+          <li>Exercise your <a href="/data-rights">data rights</a> (Export/Delete).</li>
+          <li>Clear theme, accessibility, consent and terms choices from your browser's site-data settings.</li>
+          <li>Ask about, correct or delete a reservation request by calling the house and quoting the reference.</li>
+          <li>Ask a privacy question by phone or through <a href="https://www.instagram.com/cafeholiday_mumbai/" target="_blank" rel="noopener noreferrer">@cafeholiday_mumbai</a>.</li>
+        </ul>
+        <p>There is no separate email address for this website. The published contact route is the house phone and the Instagram account. The statutory contacts are marked <strong>[OWNER TO PROVIDE]</strong> above because the owner has not supplied them.
+
+        <h2>Changes to this note</h2>
+        <p>If the site starts collecting something new, this note will be updated before that collection begins, and the date below will change.</p>
+
+        <p class="updated">Last updated: 13 December 2026.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="brand-name">Cafe Holiday</p>
+          <p>A kitchen and bar at Seven Bungalows, Andheri West. Open daily from noon until midnight. The 25+ bar list is behind an age check.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Visit</h2>
+          <ul>
+            <li>Shop 6–7 / 7–11, Meera Apartments, Juhu Versova Link Rd, Seven Bungalows, Mumbai 400061</li>
+            <li><a href="tel:+919152015212">+91&nbsp;91520&nbsp;15212</a></li>
+            <li><a href="https://www.instagram.com/cafeholiday_mumbai/" target="_blank" rel="noopener noreferrer">@cafeholiday_mumbai</a></li>
+            <li><a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x3be7b73c21351ded:0xd7555b1f12b5373b" target="_blank" rel="noopener noreferrer">Google Maps</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Pages</h2>
+          <ul>
+            <li><a href="/menu">Menu</a></li>
+            <li><a href="/#reserve">Reserve</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/cookies">Cookies</a></li>
+            <li><a href="/terms">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Last updated 13 December 2026. Prices in INR and subject to change. Taxes as applicable; 10% service charge. Alcohol only for guests 25 and older, with valid ID. Please drink responsibly.</p>
+        <div class="legal-links">
+          <a href="/privacy">Privacy</a>
+          <a href="/cookies">Cookies</a>
+          <a href="/terms">Terms</a>
+          <a href="/data-rights">Data rights</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
