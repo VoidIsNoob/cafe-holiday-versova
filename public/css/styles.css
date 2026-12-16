@@ -4463,10 +4463,11 @@ form select {
   }
 
   .hero-sticky {
-    top: 64px;
-    height: calc(100vh - 64px);
-    height: calc(100dvh - 64px);
-    padding: 14px 16px;
+    top: 60px;
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+    justify-content: space-between;
+    padding: 14px 16px 18px;
     gap: 10px;
     overflow: hidden;
   }
@@ -4482,9 +4483,15 @@ form select {
   }
 
   .type-line {
-    font-size: clamp(1.75rem, 8.5vw, 3.2rem);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.35rem, 6.2vw, 2.2rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-align: center;
+    white-space: normal;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: clip;
   }
 
   .hero-medallion {
@@ -4493,28 +4500,47 @@ form select {
     top: auto;
     transform: none;
     flex: none;
-    width: min(68vw, 34vh, 270px);
+    width: min(74vw, 34dvh, 280px);
+    height: min(74vw, 34dvh, 280px);
     max-width: 100%;
-    margin-inline: auto;
+    margin: 0 auto;
   }
 
   .medallion-readout {
-    max-width: 78%;
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    max-width: none;
     gap: 0.14rem;
   }
 
   .medallion-numeral {
-    font-size: clamp(2.4rem, 12vw, 3.4rem);
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(1.4rem, 5vw, 1.9rem);
+    line-height: 1;
   }
 
   .medallion-title,
   .medallion-name {
-    font-size: 0.5rem;
+    max-width: 72%;
+    font-size: 11px;
     letter-spacing: 0.1em;
   }
 
+  .medallion-name {
+    font-size: 12px;
+  }
+
   .medallion-price {
-    font-size: 0.7rem;
+    position: absolute;
+    bottom: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    line-height: 1;
   }
 
   .hero-bar {
@@ -4526,24 +4552,28 @@ form select {
     padding-top: 12px;
   }
 
-  .hero-bar-actions {
-    display: flex;
-    flex-wrap: nowrap;
+  .hero-bar-center {
+    order: 1;
     width: 100%;
+    gap: 8px;
+  }
+
+  .hero-bar-actions {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
+    width: 100%;
+    min-height: 44px;
   }
 
   .hero-bar-actions .btn {
-    flex: 1 1 0;
     min-height: 44px;
     padding-inline: 0.6rem;
     font-size: 0.78rem;
     white-space: nowrap;
-  }
-
-  .hero-bar-center {
-    width: 100%;
-    gap: 8px;
+    justify-content: center;
+    text-align: center;
   }
 
   /* The dial already reads out the dish; the text copy stays off phones. */
@@ -4552,14 +4582,16 @@ form select {
   }
 
   .hero-tabs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    display: flex;
+    gap: 6px;
     width: 100%;
+    justify-content: space-between;
   }
 
   .hero-tab {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
     height: 44px;
     font-size: 0.8rem;
   }
@@ -4717,6 +4749,7 @@ form select {
 @media (max-width: 768px) and (max-height: 700px) {
   .hero-medallion {
     width: min(58vw, 27vh, 220px);
+    height: min(58vw, 27vh, 220px);
   }
 }
 
@@ -4727,6 +4760,7 @@ form select {
 
   .hero-medallion {
     width: min(48vw, 38vh, 190px);
+    height: min(48vw, 38vh, 190px);
   }
 
   .hero-bar-meta {
