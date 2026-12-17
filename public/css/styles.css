@@ -838,6 +838,10 @@ html:not([data-theme="dark"]) .theme-icon-light {
   overflow: hidden;
 }
 
+.hero-stage {
+  display: contents;
+}
+
 .hero.is-static .hero-sticky,
 .hero-scroll-track.is-static .hero-sticky {
   position: static !important;
@@ -4795,14 +4799,99 @@ form select {
     text-overflow: ellipsis;
   }
 
-  .hero-type {
+  .hero-sticky {
+    top: 56px;
+    height: calc(100vh - 56px);
+    height: calc(100dvh - 56px);
     display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px 16px;
+  }
+
+  .hero-stage {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .hero-type {
+    grid-area: 1 / 1;
+    z-index: 1;
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: none;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+    overflow: visible;
+  }
+
+  .type-line {
+    font-size: clamp(1.85rem, 8.8vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: 0.01em;
+    text-align: center;
+    width: 100%;
+    max-width: 100%;
   }
 
   .hero-medallion {
-    width: min(62vw, 31dvh, 250px);
-    height: min(62vw, 31dvh, 250px);
+    grid-area: 1 / 1;
+    z-index: 2;
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(74vw, 38dvh, 295px);
+    height: min(74vw, 38dvh, 295px);
+    max-width: 100%;
     margin: 0 auto;
+    background: rgba(26, 18, 14, 0.92);
+  }
+
+  .hero-bar {
+    flex-shrink: 0;
+    z-index: 5;
+    width: 100%;
+    margin-top: 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(234, 220, 200, 0.18);
+  }
+
+  .hero-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+    height: 34px;
+    justify-content: space-between;
+  }
+
+  .hero-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 34px;
+  }
+
+  .hero-bar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .hero-bar-actions .btn {
+    min-height: 42px;
+    justify-content: center;
   }
 
   .hero-bar-meta {
