@@ -4768,3 +4768,102 @@ form select {
   }
 }
 
+/* Landscape phones and very short viewports: let the hero flow in a column
+   so nothing overlaps or gets squished. Applies at any width. */
+
+@media (max-height: 540px) {
+  .hero,
+  .hero-scroll-track {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  .hero-sticky {
+    position: relative !important;
+    top: 0 !important;
+    height: auto !important;
+    min-height: auto !important;
+    gap: 24px;
+    padding: 24px 20px;
+  }
+
+  .hero-type {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: none;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .type-line {
+    font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    white-space: normal;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .hero-medallion {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    flex: none;
+    width: 220px;
+    height: 220px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .hero-bar {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .hero-bar-center {
+    order: 1;
+    width: 100%;
+  }
+
+  .hero-bar-actions {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .hero-bar-actions .btn {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .hero-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hero-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  .hero-bar-meta {
+    position: relative;
+    align-items: center;
+    text-align: center;
+  }
+}
+
