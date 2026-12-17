@@ -1766,6 +1766,7 @@
 
     window.addEventListener('scroll', onHeroScroll, { passive: true });
     window.addEventListener('resize', onHeroScroll, { passive: true });
+    window.addEventListener('touchmove', onHeroScroll, { passive: true });
 
     segs.forEach(function (seg) {
       seg.addEventListener('click', function () {
