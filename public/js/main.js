@@ -318,21 +318,22 @@
           '</div></dialog>',
           '<div class="modal-scrim" data-terms-modal hidden inert>',
           '<div class="modal paper" role="dialog" aria-modal="true" aria-labelledby="termsTitle" aria-describedby="termsDesc" tabindex="-1" data-terms-dialog>',
-          '<div class="modal-head"><h2 id="termsTitle">Before you look around</h2>',
-          '<button class="icon-btn modal-close" type="button" data-close-terms aria-label="Close without accepting">' +
+          '<div class="modal-head"><h2 id="termsTitle">Terms &amp; Conditions</h2>',
+          '<button class="icon-btn modal-close" type="button" data-close-terms aria-label="Close terms and conditions">' +
             ICON.close +
             '</button></div>',
           '<div class="modal-body" id="termsDesc">',
           '<p>This is the public site for Cafe Holiday Versova, open daily from noon to midnight at Seven Bungalows, Andheri West.</p>',
           '<p>Menu prices are in INR and subject to applicable taxes and a 10% service charge. Alcohol service is 25+ with valid ID. Nothing here takes payment.</p>',
-          '<p>Please confirm both points to continue.</p>',
-          '</div>',
+          '<p>A reservation form sends a request only. The house confirms on the number you give. For a table today, call <a href="tel:+919152015212">+91&nbsp;91520&nbsp;15212</a>.</p>',
+          '<p>The full <a href="/terms">terms of use</a> and the <a href="/privacy">privacy note</a> explain the rest. Please confirm both points to continue.</p>',
           '<label class="check"><input type="checkbox" data-terms-age> <span>I am 16 years or older.</span></label>',
           '<label class="check"><input type="checkbox" data-terms-accept> <span>I accept the <a href="/terms">terms of use</a> and have read the <a href="/privacy">privacy note</a>.</span></label>',
           '<p class="field-error" data-terms-error role="alert"></p>',
-          '<div class="modal-actions"><button class="btn btn-primary" type="button" data-accept-terms>Accept and continue</button>',
-          '<button class="btn btn-ghost" type="button" data-close-terms>Not now</button></div>',
           '<p class="modal-note">No boxes are pre-ticked. Your choice is saved on this device only.</p>',
+          '</div>',
+          '<div class="modal-actions"><button class="btn btn-primary" type="button" data-accept-terms>Accept &amp; Continue</button>',
+          '<button class="btn btn-ghost" type="button" data-close-terms>Not now</button></div>',
           '</div></div>',
           '<section class="consent" id="consentBanner" aria-labelledby="consentTitle" hidden>',
           '<div class="consent-card paper">',
@@ -1689,6 +1690,9 @@
        scrolls. Keep a stable height unless the layout really changed, so the
        dial never jumps mid-scroll. */
     var viewportH = window.innerHeight;
+    var compactQuery = window.matchMedia
+      ? window.matchMedia('(max-width: 768px) and (orientation: portrait)')
+      : null;
 
     function syncViewportH() {
       if (Math.abs(window.innerHeight - viewportH) > 80) viewportH = window.innerHeight;
@@ -1708,6 +1712,12 @@
 
     function reduced() {
       return root.getAttribute('data-reduced-motion') === 'true';
+    }
+
+    /* Phone portrait uses a static stack: the title sits above the dial and
+       the tabs stay inside the screen. No scroll track is needed there. */
+    function staticMode() {
+      return reduced() || !!(compactQuery && compactQuery.matches);
     }
 
     function setHand(angle) {
@@ -1735,7 +1745,7 @@
     }
 
     function paint() {
-      if (reduced()) {
+      if (staticMode()) {
         if (!heroTrack.classList.contains('is-static')) applyStatic();
         return;
       }
@@ -1767,12 +1777,16 @@
     window.addEventListener('scroll', onHeroScroll, { passive: true });
     window.addEventListener('resize', onHeroScroll, { passive: true });
     window.addEventListener('touchmove', onHeroScroll, { passive: true });
+    if (compactQuery) {
+      if (compactQuery.addEventListener) compactQuery.addEventListener('change', onHeroScroll);
+      else if (compactQuery.addListener) compactQuery.addListener(onHeroScroll);
+    }
 
     segs.forEach(function (seg) {
       seg.addEventListener('click', function () {
         var i = parseInt(seg.getAttribute('data-seg'), 10);
         if (isNaN(i)) return;
-        if (reduced()) {
+        if (staticMode()) {
           setHand(i * 90);
           setActive(i);
           return;
@@ -1785,7 +1799,7 @@
       });
     });
 
-    if (root.getAttribute('data-reduced-motion') === 'true') applyStatic();
+    if (staticMode()) applyStatic();
     else paint();
   }
 
