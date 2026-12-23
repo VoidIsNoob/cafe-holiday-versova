@@ -4,7 +4,6 @@ export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
 
-  // 1. Strict Same-Origin CORS
   const origin = request.headers.get('origin');
   const isApi = url.pathname.startsWith('/api/');
 
@@ -12,7 +11,6 @@ export async function onRequest(context) {
     return json({ ok: false, error: 'origin_not_allowed' }, 403);
   }
 
-  // 2. Payload Size Limit (16KB) for API POST/PUT
   if (isApi && (request.method === 'POST' || request.method === 'PUT')) {
     const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
     if (contentLength > MAX_JSON_SIZE) {
@@ -20,20 +18,17 @@ export async function onRequest(context) {
     }
   }
 
-  // 3. Admin Route Protection (RBAC)
   if (url.pathname.startsWith('/api/admin/') && url.pathname !== '/api/admin/login') {
     const authHeader = request.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return json({ ok: false, error: 'unauthorized' }, 401);
     }
-    // In a real implementation, we would verify the token/session here.
-    // For now, we enforce the presence of a token as a placeholder for Phase 2A.
+    // Placeholder until admin session tokens exist: only the header is checked.
   }
 
   try {
     const response = await next();
-    
-    // Add CORS headers for same-origin (helpful for some local dev setups)
+
     if (isApi) {
       response.headers.set('Access-Control-Allow-Origin', url.origin);
       response.headers.set('Vary', 'Origin');
@@ -48,10 +43,10 @@ export async function onRequest(context) {
       method: request.method,
       message: err && err.message ? String(err.message).slice(0, 200) : 'unknown',
     }));
-    return json({ 
-      ok: false, 
+    return json({
+      ok: false,
       error: 'internal_server_error',
-      message: 'An unexpected error occurred.' 
+      message: 'An unexpected error occurred.',
     }, 500);
   }
 }

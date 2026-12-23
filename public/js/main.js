@@ -5,8 +5,28 @@
 
   var root = document.documentElement;
   var PHONE_DISPLAY = '+91 91520 15212';
-  var PHONE_HREF = 'tel:+919152015212';
+  var PHONE_TEL = '+919152015212';
+  var PHONE_HREF = 'tel:' + PHONE_TEL;
   var WHATSAPP = 'https://wa.me/919152015212';
+  var BOOKING_REFERENCE = /^CH-[A-Z0-9]{5}$/;
+  var INDIAN_MOBILE = /^[6-9]\d{9}$/;
+
+  var KEYS = {
+    theme: 'ch-theme',
+    a11y: 'ch-a11y',
+    consent: 'ch-consent',
+    consentId: 'ch-consent-id',
+    terms: 'ch-terms-v1',
+    utm: 'ch-utm',
+    age: 'ch-age',
+  };
+
+  function normalisePhone(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+    if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
+    return digits;
+  }
   var MAPS_URL =
     'https://www.google.com/maps/place//data=!4m2!3m1!1s0x3be7b73c21351ded:0xd7555b1f12b5373b';
   var ADDRESS =
@@ -21,18 +41,8 @@
       '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.8h-2A2.3 2.3 0 0 0 3.2 6.1c0 8.2 6.5 14.7 14.7 14.7a2.3 2.3 0 0 0 2.3-2.3v-2l-4.3-1.5-1.8 1.8a13.4 13.4 0 0 1-5.5-5.5l1.8-1.8z"/></svg>',
     pin:
       '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21Z"/><circle cx="12" cy="10" r="2.3"/></svg>',
-    sun:
-      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>',
-    moon:
-      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4a8.3 8.3 0 1 0 10.3 10.3Z"/></svg>',
-    a11y:
-      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.6"/><path d="M4.5 8.2c2.5.8 5 1.2 7.5 1.2s5-.4 7.5-1.2M12 10v4.2M12 14.2l-3 6M12 14.2l3 6"/></svg>',
-    info:
-      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/></svg>',
     arrow:
       '<svg class="icon icon--arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
-    copy:
-      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>',
   };
 
   var MENU = [
@@ -154,53 +164,34 @@
     return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
   };
 
-  var store = {
-    get: function (key) {
-      try {
-        return window.localStorage.getItem(key);
-      } catch (error) {
-        return null;
-      }
-    },
-    set: function (key, value) {
-      try {
-        window.localStorage.setItem(key, value);
-      } catch (error) {
-        /* Storage is optional. */
-      }
-    },
-    remove: function (key) {
-      try {
-        window.localStorage.removeItem(key);
-      } catch (error) {
-        /* Storage is optional. */
-      }
-    },
-  };
+  function makeStore(bag) {
+    return {
+      get: function (key) {
+        try {
+          return bag().getItem(key);
+        } catch (error) {
+          return null;
+        }
+      },
+      set: function (key, value) {
+        try {
+          bag().setItem(key, value);
+        } catch (error) {
+          /* Storage can be blocked; the site works without it. */
+        }
+      },
+      remove: function (key) {
+        try {
+          bag().removeItem(key);
+        } catch (error) {
+          /* Storage can be blocked; the site works without it. */
+        }
+      },
+    };
+  }
 
-  var session = {
-    get: function (key) {
-      try {
-        return window.sessionStorage.getItem(key);
-      } catch (error) {
-        return null;
-      }
-    },
-    set: function (key, value) {
-      try {
-        window.sessionStorage.setItem(key, value);
-      } catch (error) {
-        /* Storage is optional. */
-      }
-    },
-    remove: function (key) {
-      try {
-        window.sessionStorage.removeItem(key);
-      } catch (error) {
-        /* Storage is optional. */
-      }
-    },
-  };
+  var store = makeStore(function () { return window.localStorage; });
+  var session = makeStore(function () { return window.sessionStorage; });
 
   function announce(message) {
     var toast = $('[data-toast]');
@@ -325,7 +316,7 @@
           '<div class="modal-body" id="termsDesc">',
           '<p>This is the public site for Cafe Holiday Versova, open daily from noon to midnight at Seven Bungalows, Andheri West.</p>',
           '<p>Menu prices are in INR and subject to applicable taxes and a 10% service charge. Alcohol service is 25+ with valid ID. Nothing here takes payment.</p>',
-          '<p>A reservation form sends a request only. The house confirms on the number you give. For a table today, call <a href="tel:+919152015212">+91&nbsp;91520&nbsp;15212</a>.</p>',
+          '<p>A reservation form sends a request only. The house confirms on the number you give. For a table today, call <a href="' + PHONE_HREF + '">' + PHONE_DISPLAY + '</a>.</p>',
           '<p>The full <a href="/terms">terms of use</a> and the <a href="/privacy">privacy note</a> explain the rest. Please confirm both points to continue.</p>',
           '<label class="check"><input type="checkbox" data-terms-age> <span>I am 16 years or older.</span></label>',
           '<label class="check"><input type="checkbox" data-terms-accept> <span>I accept the <a href="/terms">terms of use</a> and have read the <a href="/privacy">privacy note</a>.</span></label>',
@@ -359,13 +350,12 @@
     overlays.menu = $('#menuDrawer');
     overlays.a11y = $('#a11yPanel');
     overlays.modal = $('[data-terms-modal]');
-    overlays.toast = $('[data-toast]');
   }
 
   /* Theme and accessibility ------------------------------------------------ */
 
   function syncToggles() {
-    /* No attribute means daylight; it is the house default. */
+    /* data-theme="dark" is the house default; daylight is the opt-in. */
     var light = root.getAttribute('data-theme') !== 'dark';
     var a11y = root.getAttribute('data-a11y') === 'on';
 
@@ -390,12 +380,12 @@
   }
 
   function initToggles() {
-    if (!store.get('ch-theme')) store.set('ch-theme', 'dark');
+    if (!store.get(KEYS.theme)) store.set(KEYS.theme, 'dark');
     $$('[data-theme-toggle]').forEach(function (button) {
       button.addEventListener('click', function () {
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        store.set('ch-theme', next);
+        store.set(KEYS.theme, next);
         syncToggles();
         announce(next === 'light' ? 'Daylight theme on.' : 'After-dark theme on.');
       });
@@ -411,7 +401,7 @@
           root.removeAttribute('data-a11y');
           root.removeAttribute('data-reduced-motion');
         }
-        store.set('ch-a11y', on ? 'on' : 'off');
+        store.set(KEYS.a11y, on ? 'on' : 'off');
         syncToggles();
         announce(on ? 'High contrast, larger text and reduced motion on.' : 'Comfort settings off.');
       });
@@ -496,7 +486,7 @@
 
   /* Search ----------------------------------------------------------------- */
 
-  function initialsTitle(item) {
+  function searchText(item) {
     return item.title + ' ' + item.meta + ' ' + (item.keywords || '');
   }
 
@@ -510,13 +500,13 @@
     function render(query) {
       var term = query.trim().toLowerCase();
       var matches = SEARCH_INDEX.map(function (item) {
-        var haystack = initialsTitle(item).toLowerCase();
+        var haystack = searchText(item).toLowerCase();
         var title = item.title.toLowerCase();
         var score = title === term ? 3 : title.indexOf(term) === 0 ? 2 : haystack.indexOf(term) !== -1 ? 1 : 0;
         return { item: item, score: score };
       })
         .filter(function (entry) {
-          if (entry.item.kind === 'Bar' && session.get('ch-age') !== 'ok') return false;
+          if (entry.item.kind === 'Bar' && session.get(KEYS.age) !== 'ok') return false;
           return term === '' ? entry.item.kind !== 'Dish' && entry.item.kind !== 'Bar' : entry.score > 0;
         })
         .sort(function (a, b) {
@@ -620,66 +610,20 @@
         }
       }
 
-      if (session.get('ch-age') === 'ok' && content) reveal(false);
+      if (session.get(KEYS.age) === 'ok' && content) reveal(false);
 
       if (yes) {
         yes.addEventListener('click', function () {
-          session.set('ch-age', 'ok');
+          session.set(KEYS.age, 'ok');
           reveal(true);
         });
       }
       if (no) {
         no.addEventListener('click', function () {
-          session.remove('ch-age');
+          session.remove(KEYS.age);
           if (declined) declined.hidden = false;
         });
       }
-    });
-  }
-
-  /* Hero specimen tabs ----------------------------------------------------- */
-
-  function initSpecimen() {
-    $$('[data-specimen]').forEach(function (panelRoot) {
-      var tabs = $$('[data-specimen-tab]', panelRoot);
-      if (!tabs.length) return;
-      var panels = $$('[data-specimen-panel]', panelRoot);
-
-      function activate(key) {
-        tabs.forEach(function (tab) {
-          var on = tab.getAttribute('data-specimen-tab') === key;
-          tab.setAttribute('aria-selected', on ? 'true' : 'false');
-          tab.tabIndex = on ? 0 : -1;
-        });
-        panels.forEach(function (panel) {
-          panel.hidden = panel.getAttribute('data-specimen-panel') !== key;
-        });
-      }
-
-      tabs.forEach(function (tab, index) {
-        tab.addEventListener('click', function () {
-          activate(tab.getAttribute('data-specimen-tab'));
-        });
-        tab.addEventListener('mouseenter', function () {
-          activate(tab.getAttribute('data-specimen-tab'));
-        });
-        tab.addEventListener('keydown', function (event) {
-          var next = null;
-          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            next = tabs[(index + 1) % tabs.length];
-          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            next = tabs[(index - 1 + tabs.length) % tabs.length];
-          } else if (event.key === 'Home') {
-            next = tabs[0];
-          } else if (event.key === 'End') {
-            next = tabs[tabs.length - 1];
-          }
-          if (!next) return;
-          event.preventDefault();
-          activate(next.getAttribute('data-specimen-tab'));
-          next.focus();
-        });
-      });
     });
   }
 
@@ -834,7 +778,7 @@
 
     $$('[data-copy-phone]').forEach(function (button) {
       button.addEventListener('click', function () {
-        copyText('+919152015212')
+        copyText(PHONE_TEL)
           .then(function () {
             var label = button.querySelector('[data-copy-label]');
             var original = label ? label.textContent : '';
@@ -856,7 +800,7 @@
   var CONSENT_VERSION = '2026-12';
 
   function readConsent() {
-    var raw = store.get('ch-consent');
+    var raw = store.get(KEYS.consent);
     if (!raw) return null;
     try {
       var saved = JSON.parse(raw);
@@ -869,20 +813,16 @@
 
   function consentAllows(category) {
     var saved = readConsent();
-    if (!saved) return false;
-    if (Object.prototype.toString.call(saved.categories) === '[object Array]') {
-      return saved.categories.indexOf(category) !== -1;
-    }
-    return saved.choice === 'accepted' && category !== 'essential';
+    return !!(saved && Array.isArray(saved.categories) && saved.categories.indexOf(category) !== -1);
   }
 
   function consentId() {
-    var id = store.get('ch-consent-id');
+    var id = store.get(KEYS.consentId);
     if (id) return id;
     id = window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID()
       : 'cid-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    store.set('ch-consent-id', id);
+    store.set(KEYS.consentId, id);
     return id;
   }
 
@@ -896,8 +836,8 @@
       at: new Date().toISOString(),
       v: CONSENT_VERSION
     };
-    store.set('ch-consent', JSON.stringify(payload));
-    
+    store.set(KEYS.consent, JSON.stringify(payload));
+
     var consentController = new AbortController();
     window.setTimeout(function () { consentController.abort(); }, 8000);
     fetch('/api/privacy/consent', {
@@ -912,7 +852,7 @@
     }).catch(function () {});
 
     if (list.indexOf('analytics') === -1) {
-      store.remove('ch-utm');
+      store.remove(KEYS.utm);
     } else {
       flushUtm();
     }
@@ -975,15 +915,15 @@
     }
 
     modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
+    var target = restoreFocus !== false ? overlays.lastFocus : null;
+    if (target && target !== document.body && document.contains(target)) target.focus();
+    if (dialog.contains(document.activeElement)) dialog.blur();
     modal.inert = true;
+    modal.setAttribute('aria-hidden', 'true');
     lockScroll(anyDrawerOpen());
     window.setTimeout(function () {
       if (!modal.classList.contains('is-open')) modal.hidden = true;
     }, 260);
-    if (restoreFocus !== false && overlays.lastFocus && document.contains(overlays.lastFocus)) {
-      overlays.lastFocus.focus();
-    }
     if (!readConsent()) {
       window.setTimeout(showConsent, 380);
     }
@@ -1014,7 +954,7 @@
         }
         error.textContent = '';
         store.set(
-          'ch-terms-v1',
+          KEYS.terms,
           JSON.stringify({ accepted: true, at: new Date().toISOString(), v: '2026-12' })
         );
         setTermsOpen(false, false);
@@ -1032,7 +972,7 @@
       });
     });
 
-    if (!store.get('ch-terms-v1')) {
+    if (!store.get(KEYS.terms)) {
       window.setTimeout(function () {
         setTermsOpen(true);
       }, 260);
@@ -1042,9 +982,9 @@
 
     $$('[data-reset-consent]').forEach(function (button) {
       button.addEventListener('click', function () {
-        store.remove('ch-consent');
-        store.remove('ch-utm');
-        session.remove('ch-utm');
+        store.remove(KEYS.consent);
+        store.remove(KEYS.utm);
+        session.remove(KEYS.utm);
         announce('Privacy choice cleared. Reloading the note.');
         window.setTimeout(function () {
           window.location.reload();
@@ -1074,11 +1014,11 @@
 
   function flushUtm() {
     if (!pendingUtm) return;
-    if (consentAllows('analytics')) store.set('ch-utm', pendingUtm);
+    if (consentAllows('analytics')) store.set(KEYS.utm, pendingUtm);
   }
 
   function currentUtm() {
-    var raw = pendingUtm || store.get('ch-utm');
+    var raw = pendingUtm || store.get(KEYS.utm);
     if (!raw) return {};
     try {
       return JSON.parse(raw);
@@ -1125,7 +1065,7 @@
     function setError(input, message) {
       var field = fieldOf(input);
       if (!field) return;
-      var holder = field.querySelector('.field-error');
+              var holder = field.querySelector('.field-error');
       if (message) {
         field.setAttribute('data-invalid', 'true');
         input.setAttribute('aria-invalid', 'true');
@@ -1137,11 +1077,12 @@
       }
     }
 
-    function normalisePhone(value) {
-      var digits = value.replace(/\D/g, '');
-      if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
-      if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
-      return digits;
+    function setCheckError(box, message) {
+      var wrap = box.closest('.field') || box.closest('label');
+      var holder = wrap ? wrap.querySelector('.field-error') : null;
+      if (holder) holder.textContent = message;
+      if (message) box.setAttribute('aria-invalid', 'true');
+      else box.removeAttribute('aria-invalid');
     }
 
     function validate() {
@@ -1159,7 +1100,7 @@
       if (digits.length === 0) {
         setError(phone, 'Please enter a mobile number.');
         errors.push(phone);
-      } else if (!/^[6-9]\d{9}$/.test(digits)) {
+      } else if (!INDIAN_MOBILE.test(digits)) {
         setError(phone, PHONE_INVALID);
         errors.push(phone);
       } else setError(phone, '');
@@ -1187,29 +1128,15 @@
       } else setError(guests, '');
 
       if (!consent.checked) {
-        var consentWrap = consent.closest('.field') || consent.closest('label');
-        var consentError = consentWrap ? consentWrap.querySelector('.field-error') : null;
-        if (consentError) consentError.textContent = 'Please accept the terms to send a request.';
-        consent.setAttribute('aria-invalid', 'true');
+        setCheckError(consent, 'Please accept the terms to send a request.');
         errors.push(consent);
-      } else {
-        var clearWrap = consent.closest('.field') || consent.closest('label');
-        var clearError = clearWrap ? clearWrap.querySelector('.field-error') : null;
-        if (clearError) clearError.textContent = '';
-        consent.removeAttribute('aria-invalid');
-      }
+      } else setCheckError(consent, '');
 
-      if (age && !age.checked) {
-        var ageWrap = age.closest('.field') || age.closest('label');
-        var ageError = ageWrap ? ageWrap.querySelector('.field-error') : null;
-        if (ageError) ageError.textContent = 'Confirm you are 16 or older.';
-        age.setAttribute('aria-invalid', 'true');
-        errors.push(age);
-      } else if (age) {
-        var ageClearWrap = age.closest('.field') || age.closest('label');
-        var ageClearError = ageClearWrap ? ageClearWrap.querySelector('.field-error') : null;
-        if (ageClearError) ageClearError.textContent = '';
-        age.removeAttribute('aria-invalid');
+      if (age) {
+        if (!age.checked) {
+          setCheckError(age, 'Confirm you are 16 or older.');
+          errors.push(age);
+        } else setCheckError(age, '');
       }
 
       return { ok: errors.length === 0, errors: errors };
@@ -1302,7 +1229,6 @@
       if (failure) failure.hidden = true;
       var result = validate();
       if (!result.ok) {
-        setError(phone, normalisePhone(phone.value) && !/^[6-9]\d{9}$/.test(normalisePhone(phone.value)) ? PHONE_INVALID : '');
         if (result.errors.length) {
           result.errors[0].focus();
           announce('Please check the highlighted fields.');
@@ -1467,17 +1393,14 @@
 
     function handleAction(action) {
       var reference = refInput.value.trim().toUpperCase();
-      var phone = phoneInput.value.replace(/\D/g, '');
-      if (phone.length === 12 && phone.indexOf('91') === 0) phone = phone.slice(2);
-      if (phone.length === 11 && phone.charAt(0) === '0') phone = phone.slice(1);
+      var phone = normalisePhone(phoneInput.value);
 
-      if (!/^CH-[A-Z0-9]{5}$/.test(reference) || phone.length !== 10 || !/^[6-9]/.test(phone)) {
+      if (!BOOKING_REFERENCE.test(reference) || !INDIAN_MOBILE.test(phone)) {
         setStatus('Enter the reference (CH-XXXXX) and the 10-digit mobile number.', 'error');
         return;
       }
 
       status.textContent = 'Processing request...';
-      status.style.color = 'currentColor';
 
       var drController = new AbortController();
       var drTimeout = window.setTimeout(function () { drController.abort(); }, 8000);
@@ -1538,14 +1461,11 @@
     btnDelete.addEventListener('click', function() { handleAction('delete'); });
   }
 
-  /* Scroll reveal and hero drift ------------------------------------------- */
+  /* Scroll reveal ---------------------------------------------------------- */
 
   var REVEAL_SELECTORS = [
     '.section-head',
     '.section-index',
-    '.specimen-display',
-    '.specimen-preview',
-    '.specimen-foot',
     '.menu-aside',
     '.menu-section-head',
     '.menu-cat-title',
@@ -1568,19 +1488,29 @@
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  function onScrollFrame(callback) {
+    var ticking = false;
+    function schedule() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        callback();
+      });
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    return schedule;
+  }
+
   function settleReveals() {
     revealTargets.forEach(function (node) {
       node.classList.add('is-revealed');
       node.style.removeProperty('--reveal-delay');
     });
     root.classList.remove('reveal-ready');
-    var specimen = $('.specimen');
-    if (specimen) specimen.style.removeProperty('--ledger-drift');
   }
 
   function initScrollEffects() {
-    var specimen = $('.specimen');
-    var hero = specimen && specimen.closest ? specimen.closest('.hero') : null;
     var observer = null;
 
     if ('IntersectionObserver' in window) {
@@ -1625,28 +1555,6 @@
       } else {
         settleReveals();
       }
-    }
-
-    if (hero && specimen) {
-      var ticking = false;
-      var paint = function () {
-        ticking = false;
-        if (!motionOn()) {
-          specimen.style.removeProperty('--ledger-drift');
-          return;
-        }
-        var rect = hero.getBoundingClientRect();
-        var drift = Math.min(14, Math.max(0, -rect.top * 0.045));
-        specimen.style.setProperty('--ledger-drift', drift.toFixed(2) + 'px');
-      };
-      var schedule = function () {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(paint);
-      };
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
-      paint();
     }
 
     var settleIfStill = function () {
@@ -1710,14 +1618,11 @@
       { mark: '00', time: '12:00 AM', title: 'MIDNIGHT TERRACE BAR', dish: 'Cafe Penicillin', price: '\u20B9700' }
     ];
 
-    function reduced() {
-      return root.getAttribute('data-reduced-motion') === 'true';
-    }
-
     /* Phone portrait uses a static stack: the title sits above the dial and
-       the tabs stay inside the screen. No scroll track is needed there. */
+       the tabs stay inside the screen. No scroll track is needed there, and
+       reduced motion or the comfort profile always gets the static dial. */
     function staticMode() {
-      return reduced() || !!(compactQuery && compactQuery.matches);
+      return !motionOn() || !!(compactQuery && compactQuery.matches);
     }
 
     function setHand(angle) {
@@ -1764,17 +1669,8 @@
       setActive(zone);
     }
 
-    var ticking = false;
-    function onHeroScroll() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () {
-        ticking = false;
-        paint();
-      });
-    }
+    var onHeroScroll = onScrollFrame(paint);
 
-    window.addEventListener('scroll', onHeroScroll, { passive: true });
     window.addEventListener('resize', onHeroScroll, { passive: true });
     window.addEventListener('touchmove', onHeroScroll, { passive: true });
     if (compactQuery) {
@@ -1810,9 +1706,7 @@
   function initCursor() {
     if (!window.matchMedia) return;
     if (!window.matchMedia('(pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (root.getAttribute('data-a11y') === 'on') return;
-    if (root.getAttribute('data-reduced-motion') === 'true') return;
+    if (!motionOn()) return;
 
     var cursor = document.createElement('div');
     cursor.className = 'cursor';
@@ -1864,15 +1758,10 @@
   function initBackToTop() {
     var button = $('.back-to-top');
     if (!button) return;
-    var ticking = false;
     function paint() {
-      ticking = false;
-      if (window.scrollY > 300) button.classList.add('is-visible');
-      else button.classList.remove('is-visible');
+      button.classList.toggle('is-visible', window.scrollY > 300);
     }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(paint); }
-    }, { passive: true });
+    onScrollFrame(paint);
     button.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -1883,11 +1772,9 @@
     var bar = $('#progressBar');
     var header = $('#siteHeader');
     if (!bar) return;
-    var ticking = false;
     var lastY = window.scrollY;
 
     function paint() {
-      ticking = false;
       var y = window.scrollY;
       var height = document.documentElement.scrollHeight - window.innerHeight;
       var progress = height > 0 ? Math.min(1, Math.max(0, y / height)) : 0;
@@ -1906,16 +1793,7 @@
       lastY = y;
     }
 
-    window.addEventListener(
-      'scroll',
-      function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(paint);
-        }
-      },
-      { passive: true }
-    );
+    onScrollFrame(paint);
     window.addEventListener('resize', paint, { passive: true });
     paint();
   }
@@ -2003,7 +1881,6 @@
     initToggles();
     initOverlayControls();
     initSearch();
-    initSpecimen();
     initMenuFilters();
     initAgeGate();
     initHours();

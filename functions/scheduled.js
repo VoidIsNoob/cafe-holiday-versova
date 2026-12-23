@@ -36,7 +36,6 @@ export default {
     const db = env.DB;
     const report = {};
 
-    // 1. Guest bookings, 90 days after the visit.
     report.bookings = await run(
       db,
       'bookings',
@@ -44,7 +43,6 @@ export default {
       isoDaysAgo(90).slice(0, 10)
     );
 
-    // 2. Security logs: anonymise the IP at 30 days, delete at 180 days.
     report.logs_anonymised = await run(
       db,
       'logs_anonymised',
@@ -59,7 +57,6 @@ export default {
       isoDaysAgo(180)
     );
 
-    // 3. Consent ledger, kept 3 years.
     report.consent_deleted = await run(
       db,
       'consent_deleted',
@@ -67,7 +64,6 @@ export default {
       isoDaysAgo(1095)
     );
 
-    // 4. Rate limit counters that have not been touched for a day.
     report.rate_limits_deleted = await run(
       db,
       'rate_limits_deleted',

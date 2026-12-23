@@ -1,4 +1,13 @@
-import { json, sanitize, checkRateLimit, logSecurityEvent, signReceipt } from './_security.js';
+import {
+  json,
+  sanitize,
+  readJson,
+  clientIp,
+  checkRateLimit,
+  logSecurityEvent,
+  signReceipt,
+  INDIAN_MOBILE,
+} from './_security.js';
 
 const MAX_NOTE = 400;
 const MAX_PARTY = 20;
@@ -31,28 +40,19 @@ function reference() {
 }
 
 export async function onRequestPost({ request, env }) {
-  const ip = request.headers.get('cf-connecting-ip') || '0.0.0.0';
+  const ip = clientIp(request);
   const idempotencyKey = request.headers.get('Idempotency-Key');
 
   if (!env?.DB) return json({ ok: false, error: 'storage_unavailable' }, 503);
 
-  // Rate limit: 5 requests per hour per IP for bookings
-  const ok = await checkRateLimit(env.DB, ip, '/api/reservations', 5, 3600);
-  if (!ok) {
+  const allowed = await checkRateLimit(env.DB, ip, '/api/reservations', 5, 3600);
+  if (!allowed) {
     await logSecurityEvent(env.DB, 'RATE_LIMIT_EXCEEDED', 'guest', { route: '/api/reservations' }, ip);
     return json({ ok: false, error: 'too_many_requests' }, 429);
   }
 
-  if (!request.headers.get('content-type')?.includes('application/json')) {
-    return json({ ok: false, error: 'expected_json' }, 415);
-  }
-
-  let payload;
-  try {
-    payload = await request.json();
-  } catch {
-    return json({ ok: false, error: 'invalid_json' }, 400);
-  }
+  const { payload, response } = await readJson(request);
+  if (response) return response;
 
   if (sanitize(payload.company)) return json({ ok: true, reference: reference() }, 201);
 
@@ -66,32 +66,25 @@ export async function onRequestPost({ request, env }) {
 
   const errors = {};
   if (name.length < 2) errors.name = 'name_required';
-  if (!/^[6-9]\d{9}$/.test(phone)) errors.phone = 'phone_invalid';
+  if (!INDIAN_MOBILE.test(phone)) errors.phone = 'phone_invalid';
   if (!isValidDate(date)) errors.date = 'date_invalid';
-  else {
-    const today = istToday();
-    if (date < today) errors.date = 'date_past';
-  }
+  else if (date < istToday()) errors.date = 'date_past';
   if (!/^(1[2-9]|2[0-3]):(00|30)$/.test(time)) errors.time = 'time_invalid';
   if (!Number.isInteger(party) || party < 1 || party > MAX_PARTY) errors.guests = 'guests_invalid';
   if (payload.consent !== true) errors.consent = 'consent_required';
   // DPDP / GDPR child rule: no booking from anyone under 16.
   // Only a yes/no is checked and nothing about the date of birth is stored.
-  if (payload.age_confirm !== true && payload.age16 !== true) errors.age = 'age_16_required';
+  if (payload.age_confirm !== true) errors.age = 'age_16_required';
 
   if (Object.keys(errors).length) return json({ ok: false, errors }, 422);
 
-  // Idempotency: replay a stored result for a repeated key.
   if (idempotencyKey) {
     try {
       const existing = await env.DB.prepare(
         'SELECT response_json, status_code FROM idempotency_keys WHERE key = ?'
       ).bind(idempotencyKey).first();
       if (existing && existing.response_json) {
-        return new Response(existing.response_json, {
-          status: existing.status_code || 201,
-          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-        });
+        return json(JSON.parse(existing.response_json), existing.status_code || 201);
       }
     } catch (err) {
       console.error(JSON.stringify({ level: 'error', route: '/api/reservations', message: 'idempotency_read_failed' }));
@@ -109,24 +102,22 @@ export async function onRequestPost({ request, env }) {
         ).bind(ref, name, phone, date, time, party, note, sourcePath).run();
 
         const signature = await signReceipt(ref, env.SIGNING_SECRET);
-        const responseBody = JSON.stringify({ ok: true, reference: ref, signature });
         if (idempotencyKey) {
           try {
             await env.DB.prepare(
               'INSERT OR IGNORE INTO idempotency_keys (key, response_json, status_code, created_at) VALUES (?, ?, 201, ?)'
-            ).bind(idempotencyKey, responseBody, Date.now()).run();
+            )
+              .bind(idempotencyKey, JSON.stringify({ ok: true, reference: ref, signature }), Date.now())
+              .run();
           } catch (err) {
             console.error(JSON.stringify({ level: 'error', route: '/api/reservations', message: 'idempotency_write_failed' }));
           }
         }
-        return new Response(responseBody, {
-          status: 201,
-          headers: {
-            'content-type': 'application/json; charset=utf-8',
-            'x-signature': signature || '',
-            'cache-control': 'no-store'
-          }
-        });
+        return json(
+          { ok: true, reference: ref, signature },
+          201,
+          { 'x-signature': signature || '' }
+        );
       } catch (error) {
         if (!String(error?.message).includes('UNIQUE') || attempt === MAX_REFERENCE_ATTEMPTS - 1) throw error;
       }

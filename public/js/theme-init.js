@@ -1,5 +1,6 @@
 /* Runs before paint: no flash of the wrong theme, no external requests.
-   Daylight beige is the house default; after-dark choco is the alternative. */
+   After-dark choco is the house default; daylight beige is the opt-in.
+   The key names and default must match KEYS and initToggles in main.js. */
 (function () {
   var root = document.documentElement;
   root.classList.add('js');

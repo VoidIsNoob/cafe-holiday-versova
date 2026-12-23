@@ -1,4 +1,4 @@
-import { json, checkRateLimit, maskIp } from '../_security.js';
+import { json, methodNotAllowed, readJson, clientIp, checkRateLimit, maskIp } from '../_security.js';
 
 /**
  * Consent ledger (DPDP Act 2023 / GDPR Art. 7).
@@ -10,22 +10,14 @@ const ALLOWED = new Set(['essential', 'analytics', 'marketing']);
 const VERSION = /^\d{4}-\d{2}$/;
 
 export async function onRequestPost({ request, env }) {
-  const ip = request.headers.get('cf-connecting-ip') || '0.0.0.0';
+  const ip = clientIp(request);
   if (!env?.DB) return json({ ok: false, error: 'storage_unavailable' }, 503);
 
   const allowed = await checkRateLimit(env.DB, ip, '/api/privacy/consent', 20, 3600);
   if (!allowed) return json({ ok: false, error: 'too_many_requests' }, 429);
 
-  if (!request.headers.get('content-type')?.includes('application/json')) {
-    return json({ ok: false, error: 'expected_json' }, 415);
-  }
-
-  let payload;
-  try {
-    payload = await request.json();
-  } catch {
-    return json({ ok: false, error: 'invalid_json' }, 400);
-  }
+  const { payload, response } = await readJson(request);
+  if (response) return response;
 
   // Consent id: random, client-generated, no personal data in it.
   const consentId = String(payload.consent_id || '')
@@ -66,9 +58,6 @@ export async function onRequestPost({ request, env }) {
   return json({ ok: true, categories, policy_version: version, recorded_at: recordedAt }, 201);
 }
 
-export async function onRequestGet() {
-  return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), {
-    status: 405,
-    headers: { 'content-type': 'application/json; charset=utf-8', allow: 'POST', 'cache-control': 'no-store' },
-  });
+export function onRequestGet() {
+  return methodNotAllowed('POST');
 }

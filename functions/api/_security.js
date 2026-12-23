@@ -1,41 +1,57 @@
 /**
- * Shared security utilities for Cafe Holiday API.
+ * Shared HTTP, validation and crypto helpers for the Cafe Holiday API.
  */
 
-export const MAX_JSON_SIZE = 16 * 1024; // 16 KB
+export const MAX_JSON_SIZE = 16 * 1024;
 
-export function json(body, status = 200) {
+export const BOOKING_REFERENCE = /^CH-[A-Z0-9]{5}$/;
+export const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+
+export function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
+      ...extraHeaders,
     },
   });
 }
 
+export function methodNotAllowed(allow) {
+  return json({ ok: false, error: 'method_not_allowed' }, 405, { allow });
+}
+
+export function clientIp(request) {
+  return request.headers.get('cf-connecting-ip') || '0.0.0.0';
+}
+
 /**
- * Sanitize input to block XSS.
+ * Read a JSON request body. Returns { payload } on success, or { response }
+ * holding the error the route must return as-is.
  */
+export async function readJson(request) {
+  if (!request.headers.get('content-type')?.includes('application/json')) {
+    return { response: json({ ok: false, error: 'expected_json' }, 415) };
+  }
+  try {
+    return { payload: await request.json() };
+  } catch {
+    return { response: json({ ok: false, error: 'invalid_json' }, 400) };
+  }
+}
+
 export function sanitize(value, maxLength = 120) {
   if (typeof value !== 'string') return '';
   return value
     .trim()
-    .replace(/<[^>]*>?/gm, '') // Strip tags
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Strip control chars
+    .replace(/<[^>]*>?/gm, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
     .replace(/\s+/g, ' ')
     .slice(0, maxLength);
 }
 
-/**
- * Sliding window rate limiter in D1.
- * @param {object} db D1 binding
- * @param {string} ip Client IP
- * @param {string} route API route
- * @param {number} limit Max hits
- * @param {number} windowSeconds Window duration
- */
 export async function checkRateLimit(db, ip, route, limit = 5, windowSeconds = 60) {
   const now = Math.floor(Date.now() / 1000);
   const cutoff = now - windowSeconds;
@@ -77,8 +93,20 @@ export function normalisePhone(value) {
 }
 
 /**
- * Mask an IP so a consent record never keeps the full address.
+ * A guest proves ownership of a booking with the reference and the mobile
+ * number used for it.
  */
+export function bookingCredentials(payload) {
+  return {
+    code: String(payload.booking_code || payload.reference || '').trim().toUpperCase().slice(0, 10),
+    phone: normalisePhone(payload.phone),
+  };
+}
+
+export function validBookingCredentials({ code, phone }) {
+  return BOOKING_REFERENCE.test(code) && INDIAN_MOBILE.test(phone);
+}
+
 export function maskIp(ip) {
   const value = String(ip || '').trim();
   if (!value) return '0.0.0.0';
@@ -91,9 +119,6 @@ export function maskIp(ip) {
   return parts[0] + '.' + parts[1] + '.x.x';
 }
 
-/**
- * CERT-In compliant audit logging.
- */
 export async function logSecurityEvent(db, type, actor, details, ip) {
   try {
     await db.prepare(
@@ -104,9 +129,6 @@ export async function logSecurityEvent(db, type, actor, details, ip) {
   }
 }
 
-/**
- * Web Crypto HMAC-SHA256 signature.
- */
 export async function signReceipt(reference, secret) {
   if (!secret) return null;
   const enc = new TextEncoder();
@@ -121,9 +143,6 @@ export async function signReceipt(reference, secret) {
   return btoa(String.fromCharCode(...new Uint8Array(signature)));
 }
 
-/**
- * PBKDF2 Password Hashing.
- */
 export async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
   const passwordKey = await crypto.subtle.importKey(
